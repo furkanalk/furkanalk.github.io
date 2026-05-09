@@ -64,11 +64,20 @@ function animateAirplane() {
   directAngle = angle;
   airplane.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
 
-  // flame
+  // flame and wind effects
   frameCounter++;
-  if (!planeDestroyed && frameCounter % 3 === 0) {
+  const isMoving = currentSpeed > 0.5;
+  
+  // Duman efekti - daha seyrek ve hafif
+  if (!planeDestroyed && frameCounter % 6 === 0) {
     createFlameParticle(airplaneX, airplaneY, angle);
   }
+  
+  // Kanat trail efekti - uçağın gerçek hareketine göre iz bırak
+  if (!planeDestroyed) {
+    updateWingTrails(airplaneX, airplaneY, angle, isMoving);
+  }
+  
   requestAnimationFrame(animateAirplane);
 }
 animateAirplane();

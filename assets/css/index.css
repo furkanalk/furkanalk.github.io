@@ -4,6 +4,15 @@ html, body, header, footer {
   padding-top: 64px;
 }
 
+/* Show cursor on game overlays */
+#game-overlay, #countdown-overlay {
+  cursor: default !important;
+}
+
+#game-overlay *, #countdown-overlay * {
+  cursor: default !important;
+}
+
 /* Dark mode transitions */
 * {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
@@ -90,6 +99,94 @@ body {
   z-index: 8000;
   min-height: 100vh;
   background: transparent;
+  transition: background 0.5s ease-in-out;
+}
+
+/* Space theme for game mode */
+#page-wrapper.game-mode {
+  background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+}
+
+/* Apply space background to html when game mode is active */
+html:has(#page-wrapper.game-mode) {
+  background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%) !important;
+}
+
+/* Apply space background to body when game mode is active */
+body:has(#page-wrapper.game-mode) {
+  background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%) !important;
+  max-width: 100vw;
+}
+
+/* Animated stars - multiple layers for variety */
+#page-wrapper.game-mode::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(2px 2px at 15% 20%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 35% 45%, white, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 65% 15%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 80% 60%, white, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 25% 75%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 90% 30%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 50% 85%, white, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 70% 50%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 40% 10%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 10% 55%, white, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 95% 80%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 55% 35%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 20% 90%, white, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 85% 5%, white, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 45% 65%, white, rgba(0,0,0,0));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: twinkle 4s ease-in-out infinite;
+  opacity: 0.6;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Additional star layer for more depth */
+#page-wrapper.game-mode::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(1px 1px at 30% 25%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 75% 40%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 12% 80%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 88% 65%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 42% 50%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 68% 18%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 22% 40%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 95% 25%, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 52% 92%, rgba(255,255,255,0.8), rgba(0,0,0,0));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: twinkle 5s ease-in-out infinite reverse;
+  opacity: 0.4;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Twinkling animation */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.3; }
 }
 
 .meteor {
@@ -107,15 +204,89 @@ body {
 }
 #plane-shield {
   position: fixed;
-  width: 80px;
-  height: 80px;
-  border: 4px solid rgba(128, 0, 128, 0.6);
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
-  background: rgba(128, 0, 128, 0.2);
   pointer-events: none;
   transform: translate(-50%, -50%);
   display: none;
   z-index: 9998;
+  
+  /* Multi-layer shield effect */
+  background: 
+    radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at center, rgba(147, 51, 234, 0.3) 0%, transparent 70%);
+  
+  /* Animated border with gradient */
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+
+#plane-shield::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(45deg, 
+    rgba(168, 85, 247, 0.8),
+    rgba(147, 51, 234, 0.8),
+    rgba(126, 34, 206, 0.8),
+    rgba(147, 51, 234, 0.8),
+    rgba(168, 85, 247, 0.8)
+  );
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: shield-rotate 3s linear infinite;
+}
+
+#plane-shield::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, 
+    rgba(168, 85, 247, 0.1) 0%,
+    rgba(147, 51, 234, 0.2) 50%,
+    transparent 100%
+  );
+  animation: shield-pulse 2s ease-in-out infinite;
+}
+
+@keyframes shield-rotate {
+  0% {
+    background: linear-gradient(0deg, 
+      rgba(168, 85, 247, 0.8),
+      rgba(147, 51, 234, 0.8),
+      rgba(126, 34, 206, 0.8),
+      rgba(147, 51, 234, 0.8),
+      rgba(168, 85, 247, 0.8)
+    );
+  }
+  100% {
+    background: linear-gradient(360deg, 
+      rgba(168, 85, 247, 0.8),
+      rgba(147, 51, 234, 0.8),
+      rgba(126, 34, 206, 0.8),
+      rgba(147, 51, 234, 0.8),
+      rgba(168, 85, 247, 0.8)
+    );
+  }
+}
+
+@keyframes shield-pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
 }
 
 #cursor-circle {
@@ -306,3 +477,46 @@ article > a:hover {
   }
 }
 
+/* Game overlay animations */
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseSlow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes countdownPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.4s ease-out forwards;
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 2s ease-in-out infinite;
+}
+
+.animate-countdown {
+  animation: countdownPulse 1s ease-in-out;
+}

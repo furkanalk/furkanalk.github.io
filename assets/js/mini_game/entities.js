@@ -1,6 +1,12 @@
 currentPlanes = 0;
 currentMissiles = 0;
 
+// Entity limits for performance
+const MAX_MISSILES = 6;
+const MAX_PLANES = 4;
+const MAX_METEORS = 15;
+const MAX_POWERUPS = 5; // Increased from 3 to 5 for better spawn rates
+
 function createEntityElement(type) {
   const img = document.createElement("img");
   let src;
@@ -49,7 +55,31 @@ function createEntityElement(type) {
   return img;
 }
 
+// Check if entity is off-screen for cleanup
+function isOffScreen(x, y, margin = 100) {
+  return x < -margin || x > window.innerWidth + margin ||
+         y < -margin || y > window.innerHeight + margin;
+}
+
+// Count current entities
+function getCurrentEntityCount(type) {
+  if (!type) {
+    // Count meteors (elements with meteor class but no data-type)
+    return document.querySelectorAll('.meteor:not([data-type])').length;
+  }
+  return document.querySelectorAll(`img[data-type="${type}"]`).length;
+}
+
 function createSpecialObject(type) {
+  // Check entity limits before spawning
+  if (type === "missile" && currentMissiles >= MAX_MISSILES) return null;
+  if (type === "plane" && currentPlanes >= MAX_PLANES) return null;
+  if (!type && getCurrentEntityCount("meteor") >= MAX_METEORS) return null;
+  if ((type === "powerup" || type === "heart" || type === "flare") && 
+      getCurrentEntityCount("powerup") + getCurrentEntityCount("heart") + getCurrentEntityCount("flare") >= MAX_POWERUPS) {
+    return null;
+  }
+  
   const img = createEntityElement(type);
 
   img.classList.add("meteor");
@@ -88,7 +118,9 @@ function createSpecialObject(type) {
     let dx = endX - startX;
     let dy = endY - startY;
     let planeAngle = Math.atan2(dy, dx) * (180 / Math.PI);
-    img.style.transform = `translate(-50%,-50%) rotate(${planeAngle}deg) scale(${scale})`;
+    // GPU accelerated transform
+    img.style.transform = `translate3d(-50%,-50%,0) rotate(${planeAngle}deg) scale(${scale})`;
+    img.style.willChange = 'transform';
 
     // let duration = (typeof currentLevel !== "undefined" && currentLevel >= 3)
     //  	? (Math.random() * 7 + 3)
@@ -97,7 +129,8 @@ function createSpecialObject(type) {
     if (typeof currentLevel !== "undefined") {
       img.style.transition = `transform ${duration}s linear`;
       setTimeout(() => {
-        img.style.transform = `translate(${dx}px,${dy}px) rotate(${planeAngle}deg) scale(${scale})`;
+        // GPU accelerated movement
+        img.style.transform = `translate3d(${dx}px,${dy}px,0) rotate(${planeAngle}deg) scale(${scale})`;
       }, 50);
 
       img.addEventListener("transitionend", () => img.remove());
@@ -112,40 +145,76 @@ function createSpecialObject(type) {
 
     function animateMissile() {
       if (!document.body.contains(img)) return;
-      const planeRect = airplane.getBoundingClientRect();
-      const planeCenterX = (planeRect.left + planeRect.right) / 2;
-      const planeCenterY = (planeRect.top + planeRect.bottom) / 2;
-      let dx = planeCenterX - missileX;
-      let dy = planeCenterY - missileY;
-      let distance = Math.hypot(dx, dy);
+      
+      // Off-screen cleanup
+      if (isOffScreen(missileX, missileY, 150)) {
+        img.remove();
+        if (currentMissiles > 0) currentMissiles--;
+        return;
+      }
+      
+      // Check if flare has redirected this missile
+      const storedVx = parseFloat(img.getAttribute('data-vx'));
+      const storedVy = parseFloat(img.getAttribute('data-vy'));
+      const isDistracted = img.getAttribute('data-distracted') === 'true';
+      
+      if (isDistracted && !isNaN(storedVx) && !isNaN(storedVy)) {
+        // Use flare-redirected velocity
+        missileX += storedVx;
+        missileY += storedVy;
+        headingAngle = Math.atan2(storedVy, storedVx);
+      } else {
+        // Check if player is invulnerable (blinking)
+        const isInvulnerable = airplane.classList.contains('blinking');
+        
+        if (isInvulnerable) {
+          // Continue in straight line when player is invulnerable
+          let speed = (typeof currentLevel !== "undefined" && currentLevel >= 3) ? 2.5 : 2.0;
+          missileX += speed * Math.cos(headingAngle);
+          missileY += speed * Math.sin(headingAngle);
+        } else {
+          // Normal tracking behavior
+          const planeRect = airplane.getBoundingClientRect();
+          const planeCenterX = (planeRect.left + planeRect.right) / 2;
+          const planeCenterY = (planeRect.top + planeRect.bottom) / 2;
+          let dx = planeCenterX - missileX;
+          let dy = planeCenterY - missileY;
+          let distance = Math.hypot(dx, dy);
 
-      if (isLockedOn) {
-        let desiredAngle = Math.atan2(dy, dx);
-        let minTurn = 0.02, maxTurn = 0.2;
-        let clampDist = Math.min(distance, 500);
-        let turnFactor = minTurn + (maxTurn - minTurn) * (clampDist / 500);
-        headingAngle = lerpAngle(headingAngle, desiredAngle, turnFactor);
+          if (isLockedOn) {
+            let desiredAngle = Math.atan2(dy, dx);
+            let minTurn = 0.02, maxTurn = 0.2;
+            let clampDist = Math.min(distance, 500);
+            let turnFactor = minTurn + (maxTurn - minTurn) * (clampDist / 500);
+            headingAngle = lerpAngle(headingAngle, desiredAngle, turnFactor);
 
-        if (distance < lockDistance) {
-          isLockedOn = false;
-          if (typeof isGameMode !== "undefined" && isGameMode) {
-            score += 10;
-            scoreValueElem.textContent = score.toString();
+            if (distance < lockDistance) {
+              isLockedOn = false;
+              if (typeof isGameMode !== "undefined" && isGameMode) {
+                score += 10;
+                scoreValueElem.textContent = score.toString();
+              }
+            }
+          }
+          let speed = (typeof currentLevel !== "undefined" && currentLevel >= 3) ? 2.5 : 2.0;
+          img.setAttribute('data-speed', speed);
+          
+          if (distance > speed) {
+            missileX += speed * Math.cos(headingAngle);
+            missileY += speed * Math.sin(headingAngle);
+          } else {
+            missileX = planeCenterX;
+            missileY = planeCenterY;
           }
         }
       }
-      let speed = (typeof currentLevel !== "undefined" && currentLevel >= 3) ? 2.5 : 2.0;
-      if (distance > speed) {
-        missileX += speed * Math.cos(headingAngle);
-        missileY += speed * Math.sin(headingAngle);
-      } else {
-        missileX = planeCenterX;
-        missileY = planeCenterY;
-      }
+      
       img.style.left = missileX + "px";
       img.style.top = missileY + "px";
       let deg = headingAngle * (180 / Math.PI);
-      img.style.transform = `translate(-50%,-50%) rotate(${deg}deg)`;
+      // Use translate3d for GPU acceleration
+      img.style.transform = `translate3d(-50%,-50%,0) rotate(${deg}deg)`;
+      img.style.willChange = 'transform';
       requestAnimationFrame(animateMissile);
     }
     requestAnimationFrame(animateMissile);
@@ -162,10 +231,12 @@ function createSpecialObject(type) {
       duration = Math.random() * 12 + 6;
     }
     img.style.transition = `transform ${duration}s linear`;
+    img.style.willChange = 'transform';
     setTimeout(() => {
       const dx = endX - startX;
       const dy = endY - startY;
-      img.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+      // GPU accelerated transform
+      img.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
     }, 50);
 
     img.addEventListener("transitionend", () => img.remove());

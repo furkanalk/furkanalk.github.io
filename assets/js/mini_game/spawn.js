@@ -56,7 +56,7 @@ function startEnemyPlaneSpawn(){
   }
 }
 function startPowerupSpawn() {
-  powerupSpawnInterval = setInterval(() => {
+  function schedulePowerupSpawn() {
     const rnd = Math.random();
 
     const SPAWN_CHANCES = {
@@ -72,7 +72,14 @@ function startPowerupSpawn() {
     } else {
       if (flareCount < 3) createSpecialObject("flare");
     }
-  }, 20000);
+    
+    // Random delay between 8-15 seconds for next spawn
+    const nextDelay = Math.random() * 7000 + 8000; // 8000ms + (0-7000ms)
+    powerupSpawnInterval = setTimeout(schedulePowerupSpawn, nextDelay);
+  }
+  
+  // Start first spawn
+  schedulePowerupSpawn();
 }
 
 function stopMeteorSpawn(){
@@ -85,7 +92,7 @@ function stopEnemyPlaneSpawn(){
   clearInterval(enemyPlaneInterval);
 }
 function stopPowerupSpawn(){
-  clearInterval(powerupSpawnInterval);
+  clearTimeout(powerupSpawnInterval);
 }
 
 function startSpawns() {

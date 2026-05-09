@@ -30,15 +30,28 @@ function doCountdown(callback) {
   countdownOverlay.style.display = 'flex';
   let count = 3;
   countdownLabel.textContent = count.toString();
+  countdownLabel.classList.remove('animate-countdown');
+  
   const intv = setInterval(() => {
     count--;
     if (count > 0) {
       countdownLabel.textContent = count.toString();
+      // Trigger animation restart
+      countdownLabel.classList.remove('animate-countdown');
+      void countdownLabel.offsetWidth; // Force reflow
+      countdownLabel.classList.add('animate-countdown');
     } else {
-      clearExistingObjects();
-      clearInterval(intv);
-      countdownOverlay.style.display = 'none';
-      callback();
+      countdownLabel.textContent = 'GO!';
+      countdownLabel.classList.remove('animate-countdown');
+      void countdownLabel.offsetWidth;
+      countdownLabel.classList.add('animate-countdown');
+      
+      setTimeout(() => {
+        clearExistingObjects();
+        clearInterval(intv);
+        countdownOverlay.style.display = 'none';
+        callback();
+      }, 800);
     }
   }, 1000);
 }
@@ -50,11 +63,20 @@ function prepareMiniGameUI() {
   if (menu) menu.style.display = 'none';
   if (mainContent) mainContent.style.display = 'none';
 
-  document.getElementById('page-wrapper').style.zIndex = '0';
+  const pageWrapper = document.getElementById('page-wrapper');
+  pageWrapper.style.zIndex = '0';
+  pageWrapper.classList.add('game-mode');
   isGameMode = true;
   scoreValueElem.textContent = '0';
   const uiPanel = document.getElementById('ui-panel');
   uiPanel.classList.remove('hidden');
+  
+  const tutorialBtn = document.getElementById('tutorial-btn');
+  tutorialBtn.classList.remove('hidden');
+  
+  // Hide theme toggle in game mode
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) themeToggle.classList.add('hidden');
 
   purpleOrbContainer.innerHTML = '';
   purpleOrbContainer.style.display = 'flex';
@@ -94,7 +116,7 @@ playAgainBtn.addEventListener('click', () => {
   gameOverlay.classList.add('hidden');
   clearExistingObjects();
   planeDestroyed = false;
-  respawnPlayerPlane();
+  respawnPlayerPlane(true); // Skip respawn alert on restart
   doCountdown(() => {
     prepareMiniGameUI();
   });
@@ -104,14 +126,21 @@ const exitGameBtn = document.getElementById('exit-game-btn');
 exitGameBtn.addEventListener('click', () => {
   isGameMode = false;
   websiteMode = true;
-  
+
   planeDestroyed = false;
-  respawnPlayerPlane();
+  respawnPlayerPlane(true); // Skip respawn alert on exit
 
   planeShieldElem.style.display = 'none';
   planeHasShield = false;
 
   uiPanel.classList.add('hidden');
+  const tutorialBtn = document.getElementById('tutorial-btn');
+  tutorialBtn.classList.add('hidden');
+  
+  // Show theme toggle again
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) themeToggle.classList.remove('hidden');
+  
   gameOverlay.classList.add('hidden');
   stopGameTimers();
   stopMissileSpawn();
@@ -140,7 +169,9 @@ exitGameBtn.addEventListener('click', () => {
   if (mainContent) mainContent.style.display = '';
 
   startMeteorSpawn();
-  document.getElementById('page-wrapper').style.zIndex = '8000';
+  const pageWrapper = document.getElementById('page-wrapper');
+  pageWrapper.style.zIndex = '8000';
+  pageWrapper.classList.remove('game-mode');
 });
 
 
@@ -163,7 +194,12 @@ setInterval(() => {
     // console.log("orbProgress: " + orbProgress)
     // console.log("nextOrbScore: " + nextOrbScore)
     barInner.style.width = orbProgress + '%';
-    barInner.style.background = 'purple';
+    
+    // Update percentage display
+    const percentDisplay = document.getElementById('purple-bar-percent');
+    if (percentDisplay) {
+      percentDisplay.textContent = Math.floor(orbProgress);
+    }
 
     if (score >= nextOrbScore && purpleOrbCount < 3) {
       setTimeout(() => {
@@ -177,10 +213,13 @@ setInterval(() => {
 
 function addPurpleOrb() {
   const orb = document.createElement('div');
-  orb.style.width = '20px';
-  orb.style.height = '20px';
+  orb.style.width = '24px';
+  orb.style.height = '24px';
   orb.style.borderRadius = '50%';
-  orb.style.background = 'purple';
+  orb.style.background = 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)';
+  orb.style.boxShadow = '0 0 12px rgba(168, 85, 247, 0.8), inset 0 2px 4px rgba(255,255,255,0.3)';
+  orb.style.border = '2px solid rgba(236, 72, 153, 0.6)';
+  orb.style.animation = 'pulse 2s ease-in-out infinite';
   purpleOrbContainer.appendChild(orb);
   purpleOrbCount++;
   if (purpleOrbCount === 3) {
@@ -194,10 +233,13 @@ function updatePurpleOrbs() {
   purpleOrbContainer.innerHTML = '';
   for (let i = 0; i < purpleOrbCount; i++) {
     const orb = document.createElement('div');
-    orb.style.width = '20px';
-    orb.style.height = '20px';
+    orb.style.width = '24px';
+    orb.style.height = '24px';
     orb.style.borderRadius = '50%';
-    orb.style.background = 'purple';
+    orb.style.background = 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)';
+    orb.style.boxShadow = '0 0 12px rgba(168, 85, 247, 0.8), inset 0 2px 4px rgba(255,255,255,0.3)';
+    orb.style.border = '2px solid rgba(236, 72, 153, 0.6)';
+    orb.style.animation = 'pulse 2s ease-in-out infinite';
     purpleOrbContainer.appendChild(orb);
   }
   if (purpleOrbCount === 3) {
@@ -320,7 +362,7 @@ document.addEventListener('keydown', (e) => {
 
 function createFlareParticles() {
   const duration = 5000;
-  const intervalTime = 100;
+  const intervalTime = 150; // 100ms -> 150ms (daha az parçacık)
   const startTime = Date.now();
 
   const emitter = setInterval(() => {
@@ -334,7 +376,9 @@ function createFlareParticles() {
       clearInterval(emitter);
       return;
     }
-    for (let i = 0; i < 3; i++) {
+    
+    // Her seferinde 3 yerine 2 parçacık
+    for (let i = 0; i < 2; i++) {
       const rect = airplane.getBoundingClientRect();
       const centerX = (rect.left + rect.right) / 2;
       const centerY = (rect.top + rect.bottom) / 2;
@@ -347,30 +391,31 @@ function createFlareParticles() {
       const startX = centerX + offsetDist * Math.cos(oppositeAngleRad);
       const startY = centerY + offsetDist * Math.sin(oppositeAngleRad);
 
-      const randomExtra = Math.random() * 100; // 0-50 px
+      const randomExtra = Math.random() * 80; // 100 -> 80 (daha az yayılma)
       const extraX = randomExtra * Math.cos(particleAngle);
       const extraY = randomExtra * Math.sin(particleAngle);
 
       const orb = document.createElement('div');
       orb.classList.add("flare-particle");
       orb.style.position = 'fixed';
-      orb.style.width = '8px';
-      orb.style.height = '8px';
+      orb.style.width = '7px'; // 8px -> 7px
+      orb.style.height = '7px';
       orb.style.borderRadius = '50%';
-      orb.style.background = 'rgba(23, 208, 240, 0.7)';
+      orb.style.background = 'rgba(23, 208, 240, 0.6)'; // 0.7 -> 0.6
       orb.style.left = (startX + extraX) + 'px';
       orb.style.top = (startY + extraY) + 'px';
       orb.style.opacity = '1';
+      orb.style.willChange = 'transform, opacity'; // GPU acceleration
       document.body.appendChild(orb);
 
       setTimeout(() => {
-        orb.style.transition = 'opacity 2s, transform 2s';
-        const driftX = 20 * Math.cos(particleAngle);
-        const driftY = 20 * Math.sin(particleAngle);
-        orb.style.transform = `translate(${driftX}px, ${driftY}px)`;
+        orb.style.transition = 'opacity 1.5s, transform 1.5s'; // 2s -> 1.5s
+        const driftX = 15 * Math.cos(particleAngle); // 20 -> 15
+        const driftY = 15 * Math.sin(particleAngle);
+        orb.style.transform = `translate3d(${driftX}px, ${driftY}px, 0)`; // GPU acceleration
         orb.style.opacity = '0';
       }, 50);
-      setTimeout(() => orb.remove(), 2050);
+      setTimeout(() => orb.remove(), 1550); // 2050 -> 1550
     }
 
   }, intervalTime);
@@ -381,24 +426,140 @@ function checkMissileFlareCollision() {
   const flareParticles = [...document.querySelectorAll('.flare-particle')];
 
   missiles.forEach(m => {
+    if (!document.body.contains(m)) return;
+    
     let mr = m.getBoundingClientRect();
     let mCenterX = (mr.left + mr.right) / 2;
     let mCenterY = (mr.top + mr.bottom) / 2;
-
+    
+    let closestFlare = null;
+    let closestDist = Infinity;
+    
+    // Find closest flare particle
     flareParticles.forEach(p => {
+      if (!document.body.contains(p)) return;
       let pr = p.getBoundingClientRect();
       let pCenterX = (pr.left + pr.right) / 2;
       let pCenterY = (pr.top + pr.bottom) / 2;
       let dist = Math.hypot(mCenterX - pCenterX, mCenterY - pCenterY);
-
-      if (dist < 10) {
-        triggerExplosion(mCenterX, mCenterY, "pink");
-        m.remove();
+      
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestFlare = { x: pCenterX, y: pCenterY, element: p };
       }
     });
+    
+    // If flare is within 400px, redirect missile to it (increased from 200px)
+    const FLARE_ATTRACTION_RADIUS = 400;
+    const FLARE_DESTROY_RADIUS = 30;
+    
+    if (closestFlare && closestDist < FLARE_ATTRACTION_RADIUS) {
+      // Redirect missile to flare
+      const attractionStrength = Math.min(1, 1 - (closestDist / FLARE_ATTRACTION_RADIUS));
+      
+      // Get current missile position
+      const currentX = parseFloat(m.style.left) || mCenterX;
+      const currentY = parseFloat(m.style.top) || mCenterY;
+      
+      // Calculate angle to flare
+      const angleToFlare = Math.atan2(closestFlare.y - currentY, closestFlare.x - currentX);
+      
+      // Get missile speed (from data attribute or default)
+      const speed = parseFloat(m.getAttribute('data-speed')) || 2.5;
+      
+      // Apply full attraction force - missiles fully redirect to flares
+      const newVx = Math.cos(angleToFlare) * speed;
+      const newVy = Math.sin(angleToFlare) * speed;
+      
+      // Store new velocity
+      m.setAttribute('data-vx', newVx);
+      m.setAttribute('data-vy', newVy);
+      m.setAttribute('data-distracted', 'true');
+      
+      // Visual indicator - make missile cyan when distracted
+      m.style.filter = 'hue-rotate(180deg) brightness(1.2)';
+      
+      // If very close to flare, destroy missile
+      if (closestDist < FLARE_DESTROY_RADIUS) {
+        triggerExplosion(mCenterX, mCenterY, "cyan");
+        m.remove();
+        if (currentMissiles > 0) currentMissiles--;
+        // Remove flare particle sometimes to create variety
+        if (Math.random() > 0.5) {
+          closestFlare.element.remove();
+        }
+      }
+    } else {
+      // Reset filter if no flare nearby
+      if (m.getAttribute('data-distracted') === 'true') {
+        m.style.filter = '';
+        m.setAttribute('data-distracted', 'false');
+        m.removeAttribute('data-vx');
+        m.removeAttribute('data-vy');
+      }
+    }
   });
 
   requestAnimationFrame(checkMissileFlareCollision);
 }
 
 checkMissileFlareCollision();
+
+// Feedback Email Functionality
+const sendThanksBtn = document.getElementById('send-thanks-btn');
+sendThanksBtn.addEventListener('click', () => {
+  const playerName = document.getElementById('player-name').value.trim();
+  const playerEmail = document.getElementById('player-email').value.trim();
+  const playerFeedback = document.getElementById('player-feedback').value.trim();
+  
+  if (!playerName || !playerEmail) {
+    alert('Please fill in your name and email!');
+    return;
+  }
+  
+  if (!playerEmail.includes('@')) {
+    alert('Please enter a valid email address!');
+    return;
+  }
+  
+  if (!playerFeedback) {
+    alert('Please share your feedback!');
+    return;
+  }
+  
+  sendFeedbackEmail(playerName, playerEmail, playerFeedback, score, gameTime, currentLevel);
+});
+
+function sendFeedbackEmail(name, email, feedback, finalScore, time, level) {
+  const subject = encodeURIComponent('🎮 Purple Wings - Feedback from ' + name);
+  const body = encodeURIComponent(
+    `Hello Furkan!\n\n` +
+    `I just completed Purple Wings and wanted to share my feedback!\n\n` +
+    `Player Details:\n` +
+    `Name: ${name}\n` +
+    `Email: ${email}\n\n` +
+    `Game Stats:\n` +
+    `Final Score: ${finalScore}\n` +
+    `Time Played: ${formatTime(time)}\n` +
+    `Level Reached: ${level}\n\n` +
+    `Feedback:\n` +
+    `${feedback}\n\n` +
+    `Best regards,\n${name}`
+  );
+  
+  const mailtoLink = `mailto:furkanalkilic@outlook.com?subject=${subject}&body=${body}`;
+  window.location.href = mailtoLink;
+  
+  // Show success message
+  sendThanksBtn.textContent = '✅ Email Opened!';
+  sendThanksBtn.disabled = true;
+  sendThanksBtn.classList.remove('hover:from-yellow-500', 'hover:to-orange-500', 'hover:scale-105');
+  sendThanksBtn.classList.add('opacity-70', 'cursor-not-allowed');
+  
+  setTimeout(() => {
+    sendThanksBtn.textContent = 'Send Feedback 🚀';
+    sendThanksBtn.disabled = false;
+    sendThanksBtn.classList.add('hover:from-yellow-500', 'hover:to-orange-500', 'hover:scale-105');
+    sendThanksBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+  }, 3000);
+}
