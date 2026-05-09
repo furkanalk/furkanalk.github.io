@@ -5,16 +5,34 @@ let meteorSpawnInterval;
 
 setInterval(()=>{
   if(debugMode || document.hidden || isGameLive) return;
-  if(currentLevel>=5) {
+  
+  // Mobile detection - reduce spawns significantly
+  const isMobile = window.innerWidth < 768;
+  
+  if (isMobile) {
+    // On mobile: only spawn 1 meteor every 2 seconds
+    if (Math.random() < 0.3) {
+      createRandomMeteor();
+    }
+  } else {
+    // On desktop: normal spawn rate
+    if(currentLevel>=5) {
+      createRandomMeteor();
+    }
     createRandomMeteor();
   }
-  createRandomMeteor();
-},300);
+},600);
 
 setInterval(()=>{
-  if(websiteMode)
-    createSpecialObject("plane");
-},3500);
+  if(websiteMode) {
+    // Mobile detection - reduce plane spawns
+    const isMobile = window.innerWidth < 768;
+    
+    if (!isMobile || Math.random() < 0.4) {
+      createSpecialObject("plane");
+    }
+  }
+},5000);
 
 function startMeteorSpawn(){
   if(websiteMode) {
