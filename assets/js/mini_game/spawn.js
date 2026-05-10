@@ -4,35 +4,42 @@ let enemyPlaneInterval;
 let meteorSpawnInterval;
 
 setInterval(()=>{
-  if(debugMode || document.hidden || isGameLive) return;
+  if(debugMode || document.hidden || isGameLive || isGameMode) return;
   
   // Mobile detection - reduce spawns significantly
   const isMobile = window.innerWidth < 768;
   
   if (isMobile) {
-    // On mobile: only spawn 1 meteor every 2 seconds
-    if (Math.random() < 0.3) {
+    // On mobile: only spawn 1 meteor every 4 seconds with 15% chance
+    if (Math.random() < 0.15) {
       createRandomMeteor();
     }
   } else {
-    // On desktop: normal spawn rate
-    if(currentLevel>=5) {
+    // On desktop: reduced spawn rate with 30% chance
+    if (Math.random() < 0.3) {
       createRandomMeteor();
     }
-    createRandomMeteor();
   }
-},600);
+},1500); // Increased from 1200ms to 1500ms
 
 setInterval(()=>{
-  if(websiteMode) {
+  if(websiteMode && !isGameMode) {
     // Mobile detection - reduce plane spawns
     const isMobile = window.innerWidth < 768;
     
-    if (!isMobile || Math.random() < 0.4) {
-      createSpecialObject("plane");
+    if (isMobile) {
+      // Mobile: 20% chance
+      if (Math.random() < 0.2) {
+        createSpecialObject("plane");
+      }
+    } else {
+      // Desktop: 40% chance
+      if (Math.random() < 0.4) {
+        createSpecialObject("plane");
+      }
     }
   }
-},5000);
+},10000); // Increased from 8000ms to 10000ms
 
 function startMeteorSpawn(){
   if(websiteMode) {

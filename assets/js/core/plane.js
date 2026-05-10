@@ -64,18 +64,28 @@ function animateAirplane() {
   directAngle = angle;
   airplane.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
 
-  // flame and wind effects
+  // flame and wind effects - optimized for both modes
   frameCounter++;
   const isMoving = currentSpeed > 0.5;
   
-  // Duman efekti - daha seyrek ve hafif
-  if (!planeDestroyed && frameCounter % 6 === 0) {
-    createFlameParticle(airplaneX, airplaneY, angle);
-  }
-  
-  // Kanat trail efekti - uçağın gerçek hareketine göre iz bırak
-  if (!planeDestroyed) {
-    updateWingTrails(airplaneX, airplaneY, angle, isMoving);
+  if (typeof isGameMode !== 'undefined' && isGameMode) {
+    // Game mode: more frequent effects
+    if (!planeDestroyed && frameCounter % 10 === 0) {
+      createFlameParticle(airplaneX, airplaneY, angle);
+    }
+    
+    if (!planeDestroyed && isMoving) {
+      updateWingTrails(airplaneX, airplaneY, angle, isMoving);
+    }
+  } else {
+    // Website mode: minimal effects for better performance
+    if (!planeDestroyed && frameCounter % 20 === 0) { // Much less frequent smoke
+      createFlameParticle(airplaneX, airplaneY, angle);
+    }
+    
+    if (!planeDestroyed && isMoving && frameCounter % 4 === 0) { // Update trail every 4th frame
+      updateWingTrails(airplaneX, airplaneY, angle, isMoving);
+    }
   }
   
   requestAnimationFrame(animateAirplane);

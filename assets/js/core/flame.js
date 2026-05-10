@@ -31,7 +31,8 @@ function createFlameParticle(baseX, baseY, angleDeg) {
   document.body.appendChild(flame);
 
   let startTime = null;
-  const totalDuration = 800;
+  // Shorter duration in website mode for less particles on screen
+  const totalDuration = (typeof isGameMode !== 'undefined' && isGameMode) ? 800 : 600;
 
   function smoothFade(timestamp) {
     if (!startTime) startTime = timestamp;
@@ -67,7 +68,7 @@ function createFlameParticle(baseX, baseY, angleDeg) {
 // Wing trail system - optimized with reusable SVG elements
 const leftWingTrail = [];
 const rightWingTrail = [];
-const MAX_TRAIL_LENGTH = 20; // Reduced from 25
+const MAX_TRAIL_LENGTH = 15; // Reduced from 20 for better performance
 let leftSvg = null;
 let rightSvg = null;
 let leftPath = null;
@@ -96,6 +97,10 @@ function createTrailSVG(id) {
   svg.style.pointerEvents = 'none';
   svg.style.zIndex = '9998';
   
+  // GPU acceleration for smooth rendering
+  svg.style.transform = 'translateZ(0)';
+  svg.style.willChange = 'contents';
+  
   const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
   gradient.id = `trail-gradient-${id}`;
   gradient.setAttribute('gradientUnits', 'userSpaceOnUse');
@@ -117,6 +122,9 @@ function createTrailSVG(id) {
   path.setAttribute('stroke-linejoin', 'round');
   path.setAttribute('fill', 'none');
   path.setAttribute('stroke', `url(#trail-gradient-${id})`);
+  
+  // Shape rendering optimization
+  path.setAttribute('shape-rendering', 'geometricPrecision');
   
   svg.appendChild(gradient);
   svg.appendChild(path);
@@ -141,8 +149,11 @@ function updateWingTrails(baseX, baseY, angleDeg, isMoving) {
   leftWingTrail.push({ x: leftWingX, y: leftWingY, age: 0 });
   rightWingTrail.push({ x: rightWingX, y: rightWingY, age: 0 });
   
-  if (leftWingTrail.length > MAX_TRAIL_LENGTH) leftWingTrail.shift();
-  if (rightWingTrail.length > MAX_TRAIL_LENGTH) rightWingTrail.shift();
+  // Use shorter trail in website mode for better performance
+  const maxLength = (typeof isGameMode !== 'undefined' && isGameMode) ? MAX_TRAIL_LENGTH : 8;
+  
+  if (leftWingTrail.length > maxLength) leftWingTrail.shift();
+  if (rightWingTrail.length > maxLength) rightWingTrail.shift();
 }
 
 function drawWingTrails() {
@@ -168,17 +179,20 @@ function updateSingleTrail(trail, path, gradient) {
     return;
   }
   
-  let pathData = `M ${trail[0].x} ${trail[0].y}`;
+  // Round coordinates to reduce path complexity and improve rendering
+  let pathData = `M ${Math.round(trail[0].x)} ${Math.round(trail[0].y)}`;
   for (let i = 1; i < trail.length; i++) {
-    pathData += ` L ${trail[i].x} ${trail[i].y}`;
+    pathData += ` L ${Math.round(trail[i].x)} ${Math.round(trail[i].y)}`;
   }
   
   path.setAttribute('d', pathData);
-  gradient.setAttribute('x1', trail[0].x);
-  gradient.setAttribute('y1', trail[0].y);
-  gradient.setAttribute('x2', trail[trail.length - 1].x);
-  gradient.setAttribute('y2', trail[trail.length - 1].y);
+  
+  // Round gradient coordinates too
+  gradient.setAttribute('x1', Math.round(trail[0].x));
+  gradient.setAttribute('y1', Math.round(trail[0].y));
+  gradient.setAttribute('x2', Math.round(trail[trail.length - 1].x));
+  gradient.setAttribute('y2', Math.round(trail[trail.length - 1].y));
 }
 
-// Run at 30 FPS instead of 60 for better performance
-setInterval(drawWingTrails, 33);
+// Run at 20 FPS (50ms) - optimized with rounded coordinates for smooth rendering
+setInterval(drawWingTrails, 50);

@@ -150,10 +150,11 @@ body:has(#page-wrapper.game-mode) {
     radial-gradient(1px 1px at 45% 65%, white, rgba(0,0,0,0));
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  animation: twinkle 4s ease-in-out infinite;
+  animation: twinkle 6s ease-in-out infinite; /* Slowed from 4s to 6s */
   opacity: 0.6;
   z-index: 1;
   pointer-events: none;
+  will-change: opacity; /* GPU acceleration hint */
 }
 
 /* Additional star layer for more depth */
@@ -177,10 +178,11 @@ body:has(#page-wrapper.game-mode) {
     radial-gradient(1px 1px at 52% 92%, rgba(255,255,255,0.8), rgba(0,0,0,0));
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  animation: twinkle 5s ease-in-out infinite reverse;
+  animation: twinkle 7s ease-in-out infinite reverse; /* Slowed from 5s to 7s */
   opacity: 0.4;
   z-index: 1;
   pointer-events: none;
+  will-change: opacity; /* GPU acceleration hint */
 }
 
 /* Twinkling animation */
@@ -286,6 +288,16 @@ body:has(#page-wrapper.game-mode) {
   50% {
     opacity: 0.9;
     transform: scale(1.05);
+  }
+}
+
+/* Performance optimization: reduce animations on low-end devices */
+@media (prefers-reduced-motion: reduce) {
+  #plane-shield::before {
+    animation: none;
+  }
+  #plane-shield::after {
+    animation: shield-pulse 4s ease-in-out infinite;
   }
 }
 
