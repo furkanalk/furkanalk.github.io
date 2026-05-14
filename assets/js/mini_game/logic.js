@@ -595,7 +595,7 @@ function checkCollisions() {
           p.remove();
           if (heartCount < 3) {
             heartCount++;
-            updateHeartUI();
+            updateHeartDisplay();
           }
         }
       }

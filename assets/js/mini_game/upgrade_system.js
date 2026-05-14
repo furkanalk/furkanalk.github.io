@@ -486,7 +486,7 @@ function checkPlayerBulletCollision(bullet) {
       triggerExplosion(mCX, mCY, "#888");
       meteor.remove();
       bullet.remove();
-      addScore(10);
+      if (typeof addScore !== 'undefined') addScore(10);
       return;
     }
   }
@@ -504,7 +504,7 @@ function checkPlayerBulletCollision(bullet) {
       plane.remove();
       currentPlanes--;
       bullet.remove();
-      addScore(50);
+      if (typeof addScore !== 'undefined') addScore(50);
       return;
     }
   }
@@ -522,7 +522,7 @@ function checkPlayerBulletCollision(bullet) {
       missile.remove();
       currentMissiles--;
       bullet.remove();
-      addScore(30);
+      if (typeof addScore !== 'undefined') addScore(30);
       return;
     }
   }
