@@ -104,22 +104,45 @@ function startEnemyPlaneSpawn(){
 }
 function startPowerupSpawn() {
   function schedulePowerupSpawn() {
-    if (!isGameMode) return;
+    if (!isGameMode) {
+      console.log("Powerup spawn skipped: not in game mode");
+      return;
+    }
     
     const rnd = Math.random();
 
-    const SPAWN_CHANCES = {
-      powerup: 0.58,
-      heart: 0.70,
-      flare: 1.00
-    };
-
-    if (rnd < SPAWN_CHANCES.powerup) {
-      createSpecialObject("powerup");
-    } else if (rnd < SPAWN_CHANCES.heart) {
-      if (heartCount < 3) createSpecialObject("heart");
+    // Check if all upgrades are maxed
+    const allUpgradesMaxed = (typeof fireUpgradeLevel !== 'undefined' && typeof flareUpgradeLevel !== 'undefined' && typeof shieldUpgradeLevel !== 'undefined') &&
+                             (fireUpgradeLevel >= 3 && flareUpgradeLevel >= 3 && shieldUpgradeLevel >= 1);
+    
+    if (allUpgradesMaxed) {
+      // No upgrade spawns, redistribute: Shield: 62.5%, Heart: 12.5%, Flare: 25%
+      if (rnd < 0.625) {
+        createSpecialObject("powerup");
+      } else if (rnd < 0.75) {
+        if (heartCount < 3) {
+          createSpecialObject("heart");
+        }
+      } else {
+        if (flareCount < 3) {
+          createSpecialObject("flare");
+        }
+      }
     } else {
-      if (flareCount < 3) createSpecialObject("flare");
+      // Normal spawn with upgrade: Shield: 50%, Heart: 10%, Flare: 20%, Upgrade: 20%
+      if (rnd < 0.50) {
+        createSpecialObject("powerup");
+      } else if (rnd < 0.60) {
+        if (heartCount < 3) {
+          createSpecialObject("heart");
+        }
+      } else if (rnd < 0.80) {
+        if (flareCount < 3) {
+          createSpecialObject("flare");
+        }
+      } else {
+        createSpecialObject("upgrade");
+      }
     }
     
     // Level-based powerup spawn delay (harder levels = fewer powerups)
@@ -136,7 +159,6 @@ function startPowerupSpawn() {
     powerupSpawnInterval = setTimeout(schedulePowerupSpawn, nextDelay);
   }
   
-  // Start first spawn
   schedulePowerupSpawn();
 }
 
@@ -157,10 +179,14 @@ function stopPowerupSpawn(){
 }
 
 function startSpawns() {
-  if (!debugMode && isGameMode && !isGameLive && !planeDestroyed && !document.hidden) {
+  console.log("startSpawns called", { debugMode, isGameMode, planeDestroyed, documentHidden: document.hidden });
+  if (!debugMode && isGameMode && !planeDestroyed && !document.hidden) {
+    console.log("Starting all spawns...");
     startMeteorSpawn();
     startMissileSpawn();
     startPowerupSpawn();
     startEnemyPlaneSpawn();
+  } else {
+    console.log("Spawn conditions not met");
   }
 }

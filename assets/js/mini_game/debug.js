@@ -1,4 +1,4 @@
-const debugMode = false;
+const debugMode = true;
 
 if (debugMode) {
   const debugPanel = document.createElement("div");
@@ -12,7 +12,7 @@ if (debugMode) {
   debugPanel.style.zIndex = "20000";
   debugPanel.style.fontFamily = "monospace";
 
-  const entityTypes = ["missile", "plane", "powerup", "heart", "flare", "meteor", "purpleOrb"];
+  const entityTypes = ["missile", "plane", "powerup", "heart", "flare", "upgrade", "meteor", "purpleOrb"];
   entityTypes.forEach(type => {
     const btn = document.createElement("button");
     btn.textContent = "Spawn " + type;

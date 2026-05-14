@@ -152,6 +152,7 @@ exitGameBtn.addEventListener('click', () => {
   stopMissileSpawn();
   stopPowerupSpawn();
   stopWingmanSystem();
+  resetUpgrades();
   // stopEnemyPlaneSpawn();
 
   document.getElementById('purple-bar-outer').style.display = 'none';
@@ -249,6 +250,17 @@ function updatePurpleOrbs() {
     orb.style.animation = 'pulse 2s ease-in-out infinite';
     purpleOrbContainer.appendChild(orb);
   }
+  
+  // Show/hide ultimate hint based on orb count
+  const ultimateHint = document.getElementById('ultimate-hint');
+  if (ultimateHint) {
+    if (purpleOrbCount > 0) {
+      ultimateHint.classList.remove('hidden');
+    } else {
+      ultimateHint.classList.add('hidden');
+    }
+  }
+  
   if (purpleOrbCount === 3) {
     maxUltimateLabel.style.display = 'block';
   } else {
@@ -276,6 +288,13 @@ document.addEventListener('click', (e) => {
     purpleOrbCount--;
     updatePurpleOrbs();
     directionalPurpleWave();
+  }
+});
+
+// Prevent right-click menu in game mode
+document.addEventListener('contextmenu', (e) => {
+  if (isGameMode) {
+    e.preventDefault();
   }
 });
 

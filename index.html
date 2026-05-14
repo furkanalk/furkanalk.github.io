@@ -179,7 +179,7 @@
       </div>
       
       <!-- Ultimate Control Hint (separate, positioned below) -->
-      <div class="absolute left-1/2 -translate-x-1/2 top-[calc(50%+45px)] text-[10px] text-purple-300/60 font-medium text-center pointer-events-none">
+      <div id="ultimate-hint" class="hidden absolute left-1/2 -translate-x-1/2 top-[calc(50%+45px)] text-[10px] text-purple-300/60 font-medium text-center pointer-events-none">
         Left Click to Use
       </div>
 
@@ -232,6 +232,25 @@
                 <span id="shield-timer-label"
                   class="text-2xl font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">10</span>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Power Level Display -->
+        <div class="flex flex-col items-start gap-1 ml-4 bg-gradient-to-br from-yellow-500/20 to-orange-600/20 backdrop-blur-sm border border-yellow-400/30 rounded-lg px-3 py-2 relative">
+          <div class="text-[10px] text-yellow-300 font-bold mb-0.5">POWER LEVEL</div>
+          <div class="flex flex-col gap-0.5 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-orange-300 font-semibold w-12">Fire:</span>
+              <span id="fire-level-text" class="text-orange-200 font-bold">Lv0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-cyan-300 font-semibold w-12">Flare:</span>
+              <span id="flare-level-text" class="text-cyan-200 font-bold">Lv0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-purple-300 font-semibold w-12">Shield:</span>
+              <span id="shield-level-text" class="text-purple-200 font-bold">OFF</span>
             </div>
           </div>
         </div>
@@ -1747,6 +1766,7 @@
   <script src="assets/js/mini_game/entities.js"></script>
   <script src="assets/js/mini_game/spawn.js"></script>
   <script src="assets/js/mini_game/wingman.js"></script>
+  <script src="assets/js/mini_game/upgrade_system.js"></script>
   <script src="assets/js/mini_game/mini_game.js"></script>
 </body>
 

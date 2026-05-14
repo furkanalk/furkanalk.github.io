@@ -20,6 +20,23 @@ const MAX_METEORS = 10;
 const MAX_POWERUPS = 4;
 
 function createEntityElement(type) {
+  // Special case for upgrade - use emoji div
+  if (type === "upgrade") {
+    const div = document.createElement("div");
+    div.setAttribute("data-type", "upgrade");
+    div.textContent = "⚙️";
+    div.style.fontSize = "32px";
+    div.style.position = "fixed";
+    div.style.pointerEvents = "none";
+    div.style.zIndex = "5000";
+    div.style.display = "flex";
+    div.style.alignItems = "center";
+    div.style.justifyContent = "center";
+    div.style.width = "40px";
+    div.style.height = "40px";
+    return div;
+  }
+  
   const img = document.createElement("img");
   let src;
 
@@ -79,6 +96,10 @@ function getCurrentEntityCount(type) {
     // Count meteors (elements with meteor class but no data-type)
     return document.querySelectorAll('.meteor:not([data-type])').length;
   }
+  // Upgrade is a div, others are img
+  if (type === "upgrade") {
+    return document.querySelectorAll(`div[data-type="${type}"]`).length;
+  }
   return document.querySelectorAll(`img[data-type="${type}"]`).length;
 }
 
@@ -87,11 +108,13 @@ function createSpecialObject(type) {
   if (type === "missile" && currentMissiles >= getMaxMissiles()) return null;
   if (type === "plane" && currentPlanes >= getMaxPlanes()) return null;
   if (!type && getCurrentEntityCount("meteor") >= MAX_METEORS) return null;
-  if ((type === "powerup" || type === "heart" || type === "flare") && 
-      getCurrentEntityCount("powerup") + getCurrentEntityCount("heart") + getCurrentEntityCount("flare") >= MAX_POWERUPS) {
-    return null;
-  }
   
+  if ((type === "powerup" || type === "heart" || type === "flare" || type === "upgrade")) {
+    const currentCount = getCurrentEntityCount("powerup") + getCurrentEntityCount("heart") + getCurrentEntityCount("flare") + getCurrentEntityCount("upgrade");
+    if (currentCount >= MAX_POWERUPS) {
+      return null;
+    }
+  }
   const img = createEntityElement(type);
 
   img.classList.add("meteor");

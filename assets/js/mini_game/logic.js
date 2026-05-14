@@ -556,7 +556,10 @@ function checkCollisions() {
   cacheFrame++;
   
   const missiles = [...document.querySelectorAll('img[data-type="missile"]')];
-  const powers = [...document.querySelectorAll('img[data-type="powerup"],img[data-type="flare"]')];
+  const powers = [
+    ...document.querySelectorAll('img[data-type="powerup"],img[data-type="flare"],img[data-type="heart"]'),
+    ...document.querySelectorAll('div[data-type="upgrade"]')
+  ];
 
   const airplaneRect = getCachedRect(airplane);
   const shieldRadius = 40;
@@ -565,11 +568,11 @@ function checkCollisions() {
 
   // Don't collect powerups during respawn or when invulnerable
   const isInvulnerable = airplane.classList.contains('blinking');
-  
+
   if (!planeDestroyed && !isInvulnerable) {
     powers.forEach(p => {
       if (!document.body.contains(p)) return;
-      
+
       let dt = p.getAttribute('data-type');
       const r = getCachedRect(p);
       if (rectsIntersect(airplaneRect, r)) {
@@ -584,6 +587,15 @@ function checkCollisions() {
           if (flareCount < 3) {
             flareCount++;
             updateFlareUI();
+          }
+        } else if (dt === "upgrade") {
+          p.remove();
+          processUpgrade();
+        } else if (dt === "heart") {
+          p.remove();
+          if (heartCount < 3) {
+            heartCount++;
+            updateHeartUI();
           }
         }
       }
@@ -640,6 +652,9 @@ function checkCollisions() {
   checkMissileEnemyPlaneCollisions();
   checkEnemyPlaneLogic();
   checkWingmanCollisions();
+  if (typeof checkHilalShieldCollision !== 'undefined') {
+    checkHilalShieldCollision();
+  }
   requestAnimationFrame(checkCollisions);
 }
 
@@ -1156,6 +1171,11 @@ function endGame() {
   stopShieldTimer();
 
   clearExistingObjects();
+  
+  // Reset upgrades only on full game over
+  if (typeof resetUpgrades !== 'undefined') {
+    resetUpgrades();
+  }
 }
 
 function setGameOverMessage(level) {
