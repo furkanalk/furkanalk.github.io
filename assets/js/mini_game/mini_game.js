@@ -103,6 +103,13 @@ function prepareMiniGameUI() {
   //startGameTime();
   startGameTimers();
   isGameLive = false;
+  
+  // Initialize PixiJS for high-performance rendering
+  if (typeof initPixiGame !== 'undefined') {
+    initPixiGame();
+    createPixiPlayer(); // Create player sprite
+  }
+  
   startSpawns();
   
   // Initialize wingman system (Level 3+)
@@ -153,6 +160,12 @@ exitGameBtn.addEventListener('click', () => {
   stopPowerupSpawn();
   stopWingmanSystem();
   resetUpgrades();
+  
+  // Destroy PixiJS game
+  if (typeof destroyPixiGame !== 'undefined') {
+    destroyPixiGame();
+  }
+  
   // stopEnemyPlaneSpawn();
 
   document.getElementById('purple-bar-outer').style.display = 'none';

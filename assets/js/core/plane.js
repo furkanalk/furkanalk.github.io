@@ -63,6 +63,11 @@ function animateAirplane() {
   const angle = Math.atan2(targetY - airplaneY, targetX - airplaneX) * 180 / Math.PI;
   directAngle = angle;
   airplane.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+  
+  // Update PixiJS player position if in game mode
+  if (typeof isGameMode !== 'undefined' && isGameMode && typeof updatePixiPlayer !== 'undefined') {
+    updatePixiPlayer(airplaneX, airplaneY, angle);
+  }
 
   // flame and wind effects - optimized for both modes
   frameCounter++;
@@ -78,14 +83,12 @@ function animateAirplane() {
       updateWingTrails(airplaneX, airplaneY, angle, isMoving);
     }
   } else {
-    // Website mode: minimal effects for better performance
+    // Website mode: minimal effects for best performance
     if (!planeDestroyed && frameCounter % 20 === 0) { // Much less frequent smoke
       createFlameParticle(airplaneX, airplaneY, angle);
     }
     
-    if (!planeDestroyed && isMoving && frameCounter % 4 === 0) { // Update trail every 4th frame
-      updateWingTrails(airplaneX, airplaneY, angle, isMoving);
-    }
+    // NO wing trails in website mode (too expensive for background)
   }
   
   requestAnimationFrame(animateAirplane);

@@ -104,6 +104,11 @@ function getCurrentEntityCount(type) {
 }
 
 function createSpecialObject(type) {
+  // If PixiJS is active in game mode, delegate to PixiJS creation
+  if (typeof isGameMode !== 'undefined' && isGameMode && typeof isPixiActive !== 'undefined' && isPixiActive()) {
+    return createPixiEntity(type);
+  }
+  
   // Check entity limits before spawning
   if (type === "missile" && currentMissiles >= getMaxMissiles()) return null;
   if (type === "plane" && currentPlanes >= getMaxPlanes()) return null;

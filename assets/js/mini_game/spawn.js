@@ -10,36 +10,36 @@ setInterval(()=>{
   const isMobile = window.innerWidth < 768;
   
   if (isMobile) {
-    // On mobile: only spawn 1 meteor every 4 seconds with 15% chance
-    if (Math.random() < 0.15) {
+    // On mobile: minimal meteors
+    if (Math.random() < 0.1) {
       createRandomMeteor();
     }
   } else {
-    // On desktop: reduced spawn rate with 30% chance
-    if (Math.random() < 0.3) {
+    // On desktop: reduced spawn rate
+    if (Math.random() < 0.2) {
       createRandomMeteor();
     }
   }
-},1500); // Increased from 1200ms to 1500ms
+},2000); // Increased to 2000ms for better performance
 
 setInterval(()=>{
   if(websiteMode && !isGameMode) {
-    // Mobile detection - reduce plane spawns
+    // Mobile detection - minimal plane spawns
     const isMobile = window.innerWidth < 768;
     
     if (isMobile) {
-      // Mobile: 20% chance
-      if (Math.random() < 0.2) {
+      // Mobile: very rare
+      if (Math.random() < 0.15) {
         createSpecialObject("plane");
       }
     } else {
-      // Desktop: 40% chance
-      if (Math.random() < 0.4) {
+      // Desktop: reduced
+      if (Math.random() < 0.25) {
         createSpecialObject("plane");
       }
     }
   }
-},10000); // Increased from 8000ms to 10000ms
+},12000); // Increased to 12 seconds
 
 function startMeteorSpawn(){
   if(isGameMode) {

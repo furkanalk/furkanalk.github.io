@@ -1,4 +1,15 @@
 function createRandomMeteor() {
+  // If PixiJS is active in game mode, use PixiJS sprites
+  if (typeof isGameMode !== 'undefined' && isGameMode && typeof isPixiActive !== 'undefined' && isPixiActive()) {
+    return createPixiMeteorFromSpawn();
+  }
+  
+  // Website mode: limit meteors for better performance
+  if (typeof isGameMode !== 'undefined' && !isGameMode) {
+    const currentMeteors = document.querySelectorAll('.meteor:not([data-type])').length;
+    if (currentMeteors >= 5) return null; // Max 5 meteors in website mode
+  }
+  
   const svgNS = "http://www.w3.org/2000/svg";
   const meteorSVG = document.createElementNS(svgNS, "svg");
   const n = Math.floor(Math.random() * 4) + 5;
@@ -76,6 +87,8 @@ function createRandomMeteor() {
   meteorSVG.style.left = startX + "px";
   meteorSVG.style.top = startY + "px";
   meteorSVG.style.zIndex = "5000";
+  meteorSVG.style.willChange = "transform";
+  meteorSVG.style.backfaceVisibility = "hidden";
 
   const duration = Math.random() * 10 + 5;
   meteorSVG.style.transition = `transform ${duration}s linear`;

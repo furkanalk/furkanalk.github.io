@@ -552,6 +552,11 @@ function checkMissileEnemyPlaneCollisions() {
 }
 
 function checkCollisions() {
+  // Skip DOM collision detection if PixiJS is active
+  if (typeof isPixiActive !== 'undefined' && isPixiActive()) {
+    return; // PixiJS handles its own collisions
+  }
+  
   // Increment cache frame for this tick
   cacheFrame++;
   
@@ -569,7 +574,7 @@ function checkCollisions() {
   // Don't collect powerups during respawn or when invulnerable
   const isInvulnerable = airplane.classList.contains('blinking');
 
-  if (!planeDestroyed && !isInvulnerable) {
+  if (typeof planeDestroyed !== 'undefined' && !planeDestroyed && !isInvulnerable) {
     powers.forEach(p => {
       if (!document.body.contains(p)) return;
 

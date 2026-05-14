@@ -154,6 +154,25 @@ function activateWingman() {
 }
 
 function createWingman(side) {
+  // If PixiJS is active, create PixiJS wingman
+  if (typeof isPixiActive !== 'undefined' && isPixiActive() && typeof createPixiWingman !== 'undefined') {
+    const pixiWingman = createPixiWingman(side);
+    
+    if (side === 'left') {
+      wingmanLeft = pixiWingman;
+    } else {
+      wingmanRight = pixiWingman;
+    }
+    
+    // Spawn effect still uses DOM for visual feedback
+    const playerX = typeof airplaneX !== 'undefined' ? airplaneX : window.innerWidth / 2;
+    const playerY = typeof airplaneY !== 'undefined' ? airplaneY : window.innerHeight / 2;
+    createWingmanSpawnEffect(playerX, playerY);
+    
+    return pixiWingman;
+  }
+  
+  // Otherwise use DOM-based wingman
   const wingman = document.createElement('div');
   wingman.classList.add('wingman', `wingman-${side}`);
   wingman.style.position = 'fixed';
@@ -409,7 +428,19 @@ function upgradeWingmen() {
 }
 
 function destroyWingman(wingman) {
-  if (!wingman || !document.body.contains(wingman)) return;
+  if (!wingman) return;
+  
+  // Check if it's a PixiJS wingman
+  if (wingman.userData && wingman.userData.type === 'wingman') {
+    // PixiJS wingman - already handled by damagePixiWingman
+    if (wingman === wingmanLeft) wingmanLeft = null;
+    if (wingman === wingmanRight) wingmanRight = null;
+    updateWingmanUI();
+    return;
+  }
+  
+  // DOM wingman
+  if (!document.body.contains(wingman)) return;
   
   const rect = wingman.getBoundingClientRect();
   const centerX = (rect.left + rect.right) / 2;
@@ -445,8 +476,9 @@ function updateWingmanUI() {
     return;
   }
   
-  // Update left wingman
-  if (wingmanLeft && document.body.contains(wingmanLeft)) {
+  // Update left wingman (check both DOM and PixiJS)
+  const leftExists = wingmanLeft && (wingmanLeft.userData ? wingmanLeft.parent : document.body.contains(wingmanLeft));
+  if (leftExists) {
     leftUI.innerHTML = '<span class="text-2xl">✈</span>';
     leftUI.classList.remove('opacity-30');
     leftUI.classList.add('border-cyan-400', 'bg-cyan-500/20');
@@ -456,8 +488,9 @@ function updateWingmanUI() {
     leftUI.classList.remove('border-cyan-400', 'bg-cyan-500/20');
   }
   
-  // Update right wingman
-  if (wingmanRight && document.body.contains(wingmanRight)) {
+  // Update right wingman (check both DOM and PixiJS)
+  const rightExists = wingmanRight && (wingmanRight.userData ? wingmanRight.parent : document.body.contains(wingmanRight));
+  if (rightExists) {
     rightUI.innerHTML = '<span class="text-2xl">✈</span>';
     rightUI.classList.remove('opacity-30');
     rightUI.classList.add('border-cyan-400', 'bg-cyan-500/20');

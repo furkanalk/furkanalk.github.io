@@ -365,6 +365,12 @@ function startAutoFire() {
 }
 
 function createPlayerBullet(startX, startY, initialAngle, isTracking) {
+  // If PixiJS is active, use PixiJS bullets
+  if (typeof isPixiActive !== 'undefined' && isPixiActive() && typeof createPixiPlayerBullet !== 'undefined') {
+    return createPixiPlayerBullet(startX, startY, initialAngle * 180 / Math.PI, isTracking);
+  }
+  
+  // Otherwise, use DOM-based bullets
   const bullet = document.createElement('div');
   bullet.classList.add('player-bullet');
   bullet.style.position = 'fixed';
