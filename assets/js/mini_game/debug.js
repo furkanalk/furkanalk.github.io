@@ -1,4 +1,4 @@
-const debugMode = true;
+const debugMode = false;
 
 if (debugMode) {
   const debugPanel = document.createElement("div");
