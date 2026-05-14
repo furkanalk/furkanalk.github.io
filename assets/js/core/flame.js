@@ -68,7 +68,7 @@ function createFlameParticle(baseX, baseY, angleDeg) {
 // Wing trail system - optimized with reusable SVG elements
 const leftWingTrail = [];
 const rightWingTrail = [];
-const MAX_TRAIL_LENGTH = 15; // Reduced from 20 for better performance
+const MAX_TRAIL_LENGTH = 12; // Reduced from 15 for better performance on low-end devices
 let leftSvg = null;
 let rightSvg = null;
 let leftPath = null;
@@ -150,7 +150,7 @@ function updateWingTrails(baseX, baseY, angleDeg, isMoving) {
   rightWingTrail.push({ x: rightWingX, y: rightWingY, age: 0 });
   
   // Use shorter trail in website mode for better performance
-  const maxLength = (typeof isGameMode !== 'undefined' && isGameMode) ? MAX_TRAIL_LENGTH : 8;
+  const maxLength = (typeof isGameMode !== 'undefined' && isGameMode) ? MAX_TRAIL_LENGTH : 6;
   
   if (leftWingTrail.length > maxLength) leftWingTrail.shift();
   if (rightWingTrail.length > maxLength) rightWingTrail.shift();

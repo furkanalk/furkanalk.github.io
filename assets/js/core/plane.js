@@ -69,12 +69,12 @@ function animateAirplane() {
   const isMoving = currentSpeed > 0.5;
   
   if (typeof isGameMode !== 'undefined' && isGameMode) {
-    // Game mode: more frequent effects
-    if (!planeDestroyed && frameCounter % 10 === 0) {
+    // Game mode: optimized effects for better FPS
+    if (!planeDestroyed && frameCounter % 12 === 0) { // Increased from 10 to 12
       createFlameParticle(airplaneX, airplaneY, angle);
     }
     
-    if (!planeDestroyed && isMoving) {
+    if (!planeDestroyed && isMoving && frameCounter % 2 === 0) { // Every 2nd frame
       updateWingTrails(airplaneX, airplaneY, angle, isMoving);
     }
   } else {

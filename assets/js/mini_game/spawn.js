@@ -42,28 +42,70 @@ setInterval(()=>{
 },10000); // Increased from 8000ms to 10000ms
 
 function startMeteorSpawn(){
-  if(websiteMode) {
-    meteorSpawnInterval = setInterval(() => {
-      createRandomMeteor();
-    }, 300);  
+  if(isGameMode) {
+    // Dynamic meteor spawn rate based on level
+    function spawnMeteor() {
+      if (!isGameMode) return;
+      
+      // Level-based spawn intervals
+      let interval = 600; // Level 1
+      if (typeof currentLevel !== "undefined") {
+        if (currentLevel >= 5) interval = 300;
+        else if (currentLevel >= 4) interval = 350;
+        else if (currentLevel >= 3) interval = 400;
+        else if (currentLevel >= 2) interval = 500;
+      }
+      
+      // Spawn with 60% chance
+      if (Math.random() < 0.6) {
+        createRandomMeteor();
+      }
+      
+      meteorSpawnInterval = setTimeout(spawnMeteor, interval);
+    }
+    spawnMeteor();
   }
 }
 function startMissileSpawn(){
-  if (currentMissiles < 8) {
-    missileSpawnInterval = setInterval(() => {
-      createSpecialObject("missile");
-    }, 3000);  
+  // Dynamic missile spawn based on level
+  function spawnMissile() {
+    if (!isGameMode) return;
+    
+    let interval = 3500; // Level 1
+    if (typeof currentLevel !== "undefined") {
+      if (currentLevel >= 5) interval = 1800;
+      else if (currentLevel >= 4) interval = 2000;
+      else if (currentLevel >= 3) interval = 2500;
+      else if (currentLevel >= 2) interval = 3000;
+    }
+    
+    createSpecialObject("missile");
+    missileSpawnInterval = setTimeout(spawnMissile, interval);
   }
+  spawnMissile();
 }
 function startEnemyPlaneSpawn(){
-  if (currentPlanes < 5) {
-    enemyPlaneInterval = setInterval(() => {
-      createSpecialObject("plane");
-    }, 3000);
+  // Dynamic enemy plane spawn based on level
+  function spawnPlane() {
+    if (!isGameMode) return;
+    
+    let interval = 4000; // Level 1
+    if (typeof currentLevel !== "undefined") {
+      if (currentLevel >= 5) interval = 2000;
+      else if (currentLevel >= 4) interval = 2500;
+      else if (currentLevel >= 3) interval = 3000;
+      else if (currentLevel >= 2) interval = 3500;
+    }
+    
+    createSpecialObject("plane");
+    enemyPlaneInterval = setTimeout(spawnPlane, interval);
   }
+  spawnPlane();
 }
 function startPowerupSpawn() {
   function schedulePowerupSpawn() {
+    if (!isGameMode) return;
+    
     const rnd = Math.random();
 
     const SPAWN_CHANCES = {
@@ -80,8 +122,17 @@ function startPowerupSpawn() {
       if (flareCount < 3) createSpecialObject("flare");
     }
     
-    // Random delay between 8-15 seconds for next spawn
-    const nextDelay = Math.random() * 7000 + 8000; // 8000ms + (0-7000ms)
+    // Level-based powerup spawn delay (harder levels = fewer powerups)
+    let minDelay = 10000, maxDelay = 15000; // Level 1-2
+    if (typeof currentLevel !== "undefined") {
+      if (currentLevel >= 5) {
+        minDelay = 15000; maxDelay = 20000;
+      } else if (currentLevel >= 3) {
+        minDelay = 12000; maxDelay = 18000;
+      }
+    }
+    
+    const nextDelay = Math.random() * (maxDelay - minDelay) + minDelay;
     powerupSpawnInterval = setTimeout(schedulePowerupSpawn, nextDelay);
   }
   
@@ -90,12 +141,15 @@ function startPowerupSpawn() {
 }
 
 function stopMeteorSpawn(){
+  clearTimeout(meteorSpawnInterval);
   clearInterval(meteorSpawnInterval);
 }
 function stopMissileSpawn(){
+  clearTimeout(missileSpawnInterval);
   clearInterval(missileSpawnInterval);
 }
 function stopEnemyPlaneSpawn(){
+  clearTimeout(enemyPlaneInterval);
   clearInterval(enemyPlaneInterval);
 }
 function stopPowerupSpawn(){
@@ -104,6 +158,7 @@ function stopPowerupSpawn(){
 
 function startSpawns() {
   if (!debugMode && isGameMode && !isGameLive && !planeDestroyed && !document.hidden) {
+    startMeteorSpawn();
     startMissileSpawn();
     startPowerupSpawn();
     startEnemyPlaneSpawn();

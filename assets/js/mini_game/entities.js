@@ -1,11 +1,23 @@
 currentPlanes = 0;
 currentMissiles = 0;
 
-// Entity limits for performance
-const MAX_MISSILES = 6;
-const MAX_PLANES = 4;
-const MAX_METEORS = 15;
-const MAX_POWERUPS = 5; // Increased from 3 to 5 for better spawn rates
+// Entity limits for performance - scales with level
+function getMaxMissiles() {
+  if (typeof currentLevel === "undefined") return 5;
+  if (currentLevel >= 5) return 7;
+  if (currentLevel >= 3) return 6;
+  return 5;
+}
+
+function getMaxPlanes() {
+  if (typeof currentLevel === "undefined") return 3;
+  if (currentLevel >= 5) return 5;
+  if (currentLevel >= 3) return 4;
+  return 3;
+}
+
+const MAX_METEORS = 10;
+const MAX_POWERUPS = 4;
 
 function createEntityElement(type) {
   const img = document.createElement("img");
@@ -72,8 +84,8 @@ function getCurrentEntityCount(type) {
 
 function createSpecialObject(type) {
   // Check entity limits before spawning
-  if (type === "missile" && currentMissiles >= MAX_MISSILES) return null;
-  if (type === "plane" && currentPlanes >= MAX_PLANES) return null;
+  if (type === "missile" && currentMissiles >= getMaxMissiles()) return null;
+  if (type === "plane" && currentPlanes >= getMaxPlanes()) return null;
   if (!type && getCurrentEntityCount("meteor") >= MAX_METEORS) return null;
   if ((type === "powerup" || type === "heart" || type === "flare") && 
       getCurrentEntityCount("powerup") + getCurrentEntityCount("heart") + getCurrentEntityCount("flare") >= MAX_POWERUPS) {
@@ -169,7 +181,13 @@ function createSpecialObject(type) {
         
         if (isInvulnerable) {
           // Continue in straight line when player is invulnerable
-          let speed = (typeof currentLevel !== "undefined" && currentLevel >= 3) ? 2.5 : 2.0;
+          let speed = 2.0;
+          if (typeof currentLevel !== "undefined") {
+            if (currentLevel >= 5) speed = 3.0;
+            else if (currentLevel >= 4) speed = 2.8;
+            else if (currentLevel >= 3) speed = 2.5;
+            else if (currentLevel >= 2) speed = 2.2;
+          }
           missileX += speed * Math.cos(headingAngle);
           missileY += speed * Math.sin(headingAngle);
         } else {
@@ -196,7 +214,14 @@ function createSpecialObject(type) {
               }
             }
           }
-          let speed = (typeof currentLevel !== "undefined" && currentLevel >= 3) ? 2.5 : 2.0;
+          // Dynamic missile speed based on level
+          let speed = 2.0; // Level 1
+          if (typeof currentLevel !== "undefined") {
+            if (currentLevel >= 5) speed = 3.0;
+            else if (currentLevel >= 4) speed = 2.8;
+            else if (currentLevel >= 3) speed = 2.5;
+            else if (currentLevel >= 2) speed = 2.2;
+          }
           img.setAttribute('data-speed', speed);
           
           if (distance > speed) {

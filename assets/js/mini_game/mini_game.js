@@ -104,6 +104,12 @@ function prepareMiniGameUI() {
   startGameTimers();
   isGameLive = false;
   startSpawns();
+  
+  // Initialize wingman system (Level 3+)
+  updateWingmanUI();
+  if (currentLevel >= 3) {
+    initWingmanSystem();
+  }
 }
 
 function clearExistingObjects() {
@@ -145,6 +151,7 @@ exitGameBtn.addEventListener('click', () => {
   stopGameTimers();
   stopMissileSpawn();
   stopPowerupSpawn();
+  stopWingmanSystem();
   // stopEnemyPlaneSpawn();
 
   document.getElementById('purple-bar-outer').style.display = 'none';
@@ -337,7 +344,7 @@ function directionalPurpleWave() {
   }
 
   setTimeout(() => {
-    const allObjs = [...document.querySelectorAll('.meteor, .missile, .plane')];
+    const allObjs = [...document.querySelectorAll('.meteor, .missile, .plane, .enemy-fire-particle')];
     allObjs.forEach(m => {
       let r = m.getBoundingClientRect();
       let cx = (r.left + r.right) / 2;
@@ -361,8 +368,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 function createFlareParticles() {
-  const duration = 5000;
-  const intervalTime = 150; // 100ms -> 150ms (daha az parçacık)
+  const duration = 4000; // Reduced from 5000ms to 4000ms
+  const intervalTime = 200; // Increased from 150ms to 200ms (less frequent)
   const startTime = Date.now();
 
   const emitter = setInterval(() => {
@@ -377,8 +384,8 @@ function createFlareParticles() {
       return;
     }
     
-    // Her seferinde 3 yerine 2 parçacık
-    for (let i = 0; i < 2; i++) {
+    // Only 1 particle per interval (reduced from 2)
+    for (let i = 0; i < 1; i++) {
       const rect = airplane.getBoundingClientRect();
       const centerX = (rect.left + rect.right) / 2;
       const centerY = (rect.top + rect.bottom) / 2;

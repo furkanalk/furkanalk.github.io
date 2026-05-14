@@ -182,6 +182,9 @@ function startShieldTimer() {
   // Remove inline color styles - let CSS handle it
   shieldTimerLabel.style.color = '';
 
+  // Apply shield to wingmen too
+  applyShieldToWingmen();
+
   if (shieldTimerId) clearInterval(shieldTimerId);
   shieldTimerId = setInterval(() => {
     shieldTimeLeft--;
@@ -199,6 +202,7 @@ function startShieldTimer() {
       planeHasShield = false;
       setShieldActive(false);
       planeShieldElem.style.display = 'none';
+      removeShieldFromWingmen();
     }
   }, 1000);
 }
@@ -228,53 +232,153 @@ function updateLevelLabel() {
   // Colors are handled by CSS now
 }
 
-function doLevelUpReward() {
-  const overlay = document.createElement('div');
-  overlay.style.position = 'fixed';
-  overlay.style.top = '50%';
-  overlay.style.left = '50%';
-  overlay.style.transform = 'translate(-50%,-50%)';
-  overlay.style.color = '#fff';
-  overlay.style.fontSize = '2rem';
-  overlay.style.background = 'rgba(0,0,0,0.7)';
-  overlay.style.padding = '20px';
-  overlay.style.zIndex = '13000';
-  overlay.style.borderRadius = '10px';
-  overlay.style.textAlign = 'center';
+function showLevelUpAnimation() {
+  // Big centered text
+  const bigText = document.createElement('div');
+  bigText.style.position = 'fixed';
+  bigText.style.left = '50%';
+  bigText.style.top = '50%';
+  bigText.style.transform = 'translate(-50%, -50%) scale(0)';
+  bigText.style.fontSize = '120px';
+  bigText.style.fontWeight = 'black';
+  bigText.style.background = 'linear-gradient(135deg, #a855f7, #ec4899, #3b82f6)';
+  bigText.style.webkitBackgroundClip = 'text';
+  bigText.style.backgroundClip = 'text';
+  bigText.style.webkitTextFillColor = 'transparent';
+  bigText.style.textShadow = '0 0 30px rgba(168, 85, 247, 0.8)';
+  bigText.style.zIndex = '14000';
+  bigText.style.pointerEvents = 'none';
+  bigText.textContent = `LEVEL ${currentLevel}`;
+  document.body.appendChild(bigText);
+  
+  // Animate in
+  setTimeout(() => {
+    bigText.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    bigText.style.transform = 'translate(-50%, -50%) scale(1)';
+  }, 50);
+  
+  // Animate out
+  setTimeout(() => {
+    bigText.style.transition = 'all 0.4s ease-out';
+    bigText.style.transform = 'translate(-50%, -150%) scale(0.5)';
+    bigText.style.opacity = '0';
+  }, 1500);
+  
+  setTimeout(() => bigText.remove(), 1900);
+  
+  // Screen flash border effect
+  if (currentLevel >= 5) {
+    // Red flash for max level
+    createScreenFlash('#ff0000', '#ff00ff');
+  } else if (currentLevel >= 3) {
+    // Purple flash for high levels
+    createScreenFlash('#a855f7', '#ec4899');
+  } else {
+    // Blue flash for early levels
+    createScreenFlash('#3b82f6', '#8b5cf6');
+  }
+}
 
-  let msg = 'LEVEL UP!<br>';
+function createScreenFlash(color1, color2) {
+  const flash = document.createElement('div');
+  flash.style.position = 'fixed';
+  flash.style.top = '0';
+  flash.style.left = '0';
+  flash.style.width = '100vw';
+  flash.style.height = '100vh';
+  flash.style.pointerEvents = 'none';
+  flash.style.zIndex = '13500';
+  flash.style.opacity = '0';
+  flash.style.boxShadow = `inset 0 0 100px 20px ${color1}, inset 0 0 200px 40px ${color2}`;
+  document.body.appendChild(flash);
+  
+  // Flash animation
+  setTimeout(() => {
+    flash.style.transition = 'opacity 0.2s';
+    flash.style.opacity = '1';
+  }, 50);
+  
+  setTimeout(() => {
+    flash.style.transition = 'opacity 0.5s';
+    flash.style.opacity = '0';
+  }, 250);
+  
+  setTimeout(() => flash.remove(), 750);
+}
+
+function doLevelUpReward() {
+  // Big level up animation
+  showLevelUpAnimation();
+  
   let given = '';
 
   if (heartCount < 3) {
     heartCount++;
     updateHeartDisplay();
-    given = 'You earned +1 life!';
+    given = '+1 Life ❤️';
   } else {
     if (purpleOrbCount < 3) {
       purpleOrbCount++;
       updatePurpleOrbs();
-      given = 'You earned +1 Purple Orb!';
+      given = '+1 Purple Orb 💜';
     } else {
       if (flareCount < 3) {
         flareCount++;
         updateFlareUI();
-        given = 'You earned +1 Flare!';
+        given = '+1 Flare ✨';
       } else {
         if (!planeHasShield) {
           planeHasShield = true;
           setShieldActive(true);
           planeShieldElem.style.display = 'block';
           startShieldTimer();
-          given = 'You earned a Shield!';
+          given = 'Shield Activated 🛡️';
         } else {
-          given = 'No reward (all maxed).';
+          given = 'All Maxed! 🎉';
         }
       }
     }
   }
-  overlay.innerHTML = `${msg} <span style="font-size:1.2rem">${given}</span>`;
-  document.body.appendChild(overlay);
-  setTimeout(() => overlay.remove(), 2000);
+  
+  // Show reward below top UI bar
+  showRewardMessage(given);
+}
+
+function showRewardMessage(text) {
+  const reward = document.createElement('div');
+  reward.style.position = 'fixed';
+  reward.style.left = '50%';
+  reward.style.top = '80px'; // Below UI bar
+  reward.style.transform = 'translate(-50%, -50px)';
+  reward.style.fontSize = '28px';
+  reward.style.fontWeight = 'bold';
+  reward.style.color = '#fff';
+  reward.style.background = 'linear-gradient(135deg, rgba(168, 85, 247, 0.9), rgba(236, 72, 153, 0.9))';
+  reward.style.padding = '12px 24px';
+  reward.style.borderRadius = '12px';
+  reward.style.border = '2px solid rgba(255, 255, 255, 0.3)';
+  reward.style.boxShadow = '0 4px 20px rgba(168, 85, 247, 0.5)';
+  reward.style.zIndex = '13000';
+  reward.style.pointerEvents = 'none';
+  reward.style.opacity = '0';
+  reward.textContent = text;
+  document.body.appendChild(reward);
+  
+  // Animate in
+  setTimeout(() => {
+    reward.style.transition = 'all 0.4s ease-out';
+    reward.style.transform = 'translate(-50%, 0)';
+    reward.style.opacity = '1';
+  }, 100);
+  
+  // Animate out
+  setTimeout(() => {
+    reward.style.transition = 'all 0.5s ease-out';
+    reward.style.transform = 'translate(-50%, -80px)';
+    reward.style.opacity = '0';
+  }, 2000);
+  
+  setTimeout(() => reward.remove(), 2500);
 }
 
 function checkLevelUp() {
@@ -293,6 +397,12 @@ function checkLevelUp() {
   if (currentLevel > oldLevel) {
     updateLevelLabel();
     doLevelUpReward();
+    
+    // Start wingman system when reaching Level 3
+    if (currentLevel === 3 && oldLevel < 3) {
+      initWingmanSystem();
+      updateWingmanUI();
+    }
   }
 }
 
@@ -397,8 +507,10 @@ function checkMeteorPlaneCollisions() {
             if (heartCount > 0) {
               heartCount--;
               updateHeartDisplay();
+              destroyAllWingmen(); // Wingmen explode when player dies
               setTimeout(() => respawnPlayerPlane(), 500);
             } else {
+              destroyAllWingmen(); // Wingmen explode on game over
               endGame();
             }
           }
@@ -451,27 +563,32 @@ function checkCollisions() {
   const airplaneCenterX = (airplaneRect.left + airplaneRect.right) / 2;
   const airplaneCenterY = (airplaneRect.top + airplaneRect.bottom) / 2;
 
-  powers.forEach(p => {
-    if (!document.body.contains(p)) return;
-    
-    let dt = p.getAttribute('data-type');
-    const r = getCachedRect(p);
-    if (rectsIntersect(airplaneRect, r)) {
-      if (dt === "powerup") {
-        p.remove();
-        planeHasShield = true;
-        planeShieldElem.style.display = 'block';
-        setShieldActive(true);
-        startShieldTimer();
-      } else if (dt === "flare") {
-        p.remove();
-        if (flareCount < 3) {
-          flareCount++;
-          updateFlareUI();
+  // Don't collect powerups during respawn or when invulnerable
+  const isInvulnerable = airplane.classList.contains('blinking');
+  
+  if (!planeDestroyed && !isInvulnerable) {
+    powers.forEach(p => {
+      if (!document.body.contains(p)) return;
+      
+      let dt = p.getAttribute('data-type');
+      const r = getCachedRect(p);
+      if (rectsIntersect(airplaneRect, r)) {
+        if (dt === "powerup") {
+          p.remove();
+          planeHasShield = true;
+          planeShieldElem.style.display = 'block';
+          setShieldActive(true);
+          startShieldTimer();
+        } else if (dt === "flare") {
+          p.remove();
+          if (flareCount < 3) {
+            flareCount++;
+            updateFlareUI();
+          }
         }
       }
-    }
-  });
+    });
+  }
 
   // missiles for purple plane
   missiles.forEach(m => {
@@ -508,8 +625,10 @@ function checkCollisions() {
           if (heartCount > 0) {
             heartCount--;
             updateHeartDisplay();
+            destroyAllWingmen(); // Wingmen explode when player dies
             setTimeout(() => respawnPlayerPlane(), 500);
           } else {
+            destroyAllWingmen(); // Wingmen explode on game over
             endGame();
           }
         }
@@ -520,6 +639,7 @@ function checkCollisions() {
   checkMeteorPlaneCollisions();
   checkMissileEnemyPlaneCollisions();
   checkEnemyPlaneLogic();
+  checkWingmanCollisions();
   requestAnimationFrame(checkCollisions);
 }
 
@@ -529,11 +649,70 @@ function checkEnemyPlaneLogic() {
 
   enemyPlanes.forEach(plane => {
     if (!document.body.contains(plane)) return;
-    if (currentLevel >= 2) {
-      // if(!plane.dataset.willFire){
-      //   plane.dataset.willFire = (Math.random() < 1) ? "true" : "false";
-      // }
-      // if(plane.dataset.willFire === "true" && !plane.dataset.rocketInterval){
+    
+    // Level 2+: Fire particles (varied firing patterns)
+    if (currentLevel >= 2 && !plane.dataset.particleInterval) {
+      // Randomize plane's firing behavior
+      const firingType = Math.random();
+      let fireRate, burstSize, fireChance;
+      
+      if (firingType < 0.3) {
+        // Rapid fire (30% of planes)
+        fireRate = 800;
+        burstSize = 3; // Fire 3 shots in burst
+        fireChance = 0.6;
+        plane.dataset.firingType = 'rapid';
+      } else if (firingType < 0.6) {
+        // Normal fire (30% of planes)
+        fireRate = 1500;
+        burstSize = 1;
+        fireChance = 0.5;
+        plane.dataset.firingType = 'normal';
+      } else {
+        // Slow heavy fire (40% of planes)
+        fireRate = 2500;
+        burstSize = 1;
+        fireChance = 0.7;
+        plane.dataset.firingType = 'slow';
+      }
+      
+      plane.dataset.particleInterval = setInterval(() => {
+        if (!document.body.contains(plane)) {
+          clearInterval(plane.dataset.particleInterval);
+          return;
+        }
+        
+        if (Math.random() < fireChance) {
+          const r = plane.getBoundingClientRect();
+          let transform = plane.style.transform;
+          let match = transform.match(/rotate\(([-0-9.]+)deg\)/);
+          let planeAngle = match ? parseFloat(match[1]) : 0;
+          let planeAngleRad = planeAngle * Math.PI / 180;
+          
+          let noseX = (r.left + r.right) / 2 + 40 * Math.cos(planeAngleRad);
+          let noseY = (r.top + r.bottom) / 2 + 40 * Math.sin(planeAngleRad);
+          
+          // Fire burst
+          for (let i = 0; i < burstSize; i++) {
+            setTimeout(() => {
+              if (document.body.contains(plane)) {
+                const r2 = plane.getBoundingClientRect();
+                let transform2 = plane.style.transform;
+                let match2 = transform2.match(/rotate\(([-0-9.]+)deg\)/);
+                let angle2 = match2 ? parseFloat(match2[1]) : 0;
+                let angleRad2 = angle2 * Math.PI / 180;
+                let x = (r2.left + r2.right) / 2 + 40 * Math.cos(angleRad2);
+                let y = (r2.top + r2.bottom) / 2 + 40 * Math.sin(angleRad2);
+                createEnemyFireParticle(x, y, angleRad2);
+              }
+            }, i * 150); // 150ms delay between burst shots
+          }
+        }
+      }, fireRate);
+    }
+    
+    // Level 3+: Rocket firing (original system)
+    if (currentLevel >= 3) {
       if (!plane.dataset.rocketInterval) {
         plane.dataset.rocketInterval = setInterval(() => {
           if (!document.body.contains(plane)) {
@@ -553,7 +732,6 @@ function checkEnemyPlaneLogic() {
               let planeAngle = match ? parseFloat(match[1]) : 0;
               let planeAngleRad = planeAngle * Math.PI / 180;
 
-              // inital coordinates for missiles from enemy planes
               let noseX = (r.left + r.right) / 2 + 50 * Math.cos(planeAngleRad);
               let noseY = (r.top + r.bottom) / 2 + 50 * Math.sin(planeAngleRad);
               createMissileFrom(noseX, noseY);
@@ -610,6 +788,86 @@ function checkEnemyPlaneLogic() {
       }
     }
   });
+}
+
+// Enemy fire particle system (Level 2+)
+function createEnemyFireParticle(startX, startY, angleRad) {
+  const particle = document.createElement('div');
+  particle.classList.add('enemy-fire-particle');
+  particle.style.position = 'fixed';
+  particle.style.width = '8px';
+  particle.style.height = '8px';
+  particle.style.borderRadius = '50%';
+  particle.style.background = 'radial-gradient(circle, #ff4500 0%, #ff6347 50%, #ff0000 100%)';
+  particle.style.boxShadow = '0 0 8px #ff4500, 0 0 12px #ff0000';
+  particle.style.left = startX + 'px';
+  particle.style.top = startY + 'px';
+  particle.style.zIndex = '6000';
+  particle.style.pointerEvents = 'none';
+  document.body.appendChild(particle);
+  
+  let x = startX;
+  let y = startY;
+  // Random speed but always faster than enemy planes (1.5)
+  // Range: 2.0 to 3.5 (always faster than plane's 1.5 speed)
+  const speed = 2.0 + Math.random() * 1.5;
+  const lifetime = 3000; // 3 seconds
+  const startTime = Date.now();
+  
+  function animate() {
+    if (!document.body.contains(particle)) return;
+    
+    const elapsed = Date.now() - startTime;
+    if (elapsed > lifetime) {
+      particle.remove();
+      return;
+    }
+    
+    // Move in direction
+    x += speed * Math.cos(angleRad);
+    y += speed * Math.sin(angleRad);
+    
+    particle.style.left = x + 'px';
+    particle.style.top = y + 'px';
+    
+    // Fade out over time
+    const opacity = 1 - (elapsed / lifetime);
+    particle.style.opacity = opacity;
+    
+    // Check collision with player (only if visible and not invulnerable)
+    const isVisible = airplane.style.visibility !== 'hidden';
+    const isInvulnerable = airplane.classList.contains('blinking');
+    
+    if (!planeDestroyed && !isInvulnerable && isVisible) {
+      const planeRect = airplane.getBoundingClientRect();
+      const planeCX = (planeRect.left + planeRect.right) / 2;
+      const planeCY = (planeRect.top + planeRect.bottom) / 2;
+      const dist = Math.hypot(x - planeCX, y - planeCY);
+      
+      if (dist < 30) {
+        // Hit player!
+        triggerExplosion(planeCX, planeCY, "orange");
+        particle.remove();
+        planeDestroyed = true;
+        airplane.style.visibility = 'hidden';
+        
+        if (heartCount > 0) {
+          heartCount--;
+          updateHeartDisplay();
+          destroyAllWingmen();
+          setTimeout(() => respawnPlayerPlane(), 500);
+        } else {
+          destroyAllWingmen();
+          endGame();
+        }
+        return;
+      }
+    }
+    
+    requestAnimationFrame(animate);
+  }
+  
+  requestAnimationFrame(animate);
 }
 
 function blinkRedCircle(plane, callback) {
@@ -754,8 +1012,119 @@ function createMissileFrom(x, y) {
 }
 
 function clearExistingObjects() {
-  const allObjs = document.querySelectorAll('.meteor, .missile, .plane, .powerup, .heart, .flare, .flare-particle');
+  const allObjs = document.querySelectorAll('.meteor, .missile, .plane, .powerup, .heart, .flare, .flare-particle, .wingman, .wingman-bullet, .enemy-fire-particle');
   allObjs.forEach(o => o.remove());
+}
+
+// Wingman collision detection
+function checkWingmanCollisions() {
+  if (!isGameMode) return;
+  
+  const wingmen = [...document.querySelectorAll('.wingman')];
+  if (wingmen.length === 0) return;
+  
+  // Check wingman collisions with enemies
+  const meteors = [...document.querySelectorAll('.meteor:not([data-type])')];
+  const planes = [...document.querySelectorAll('img[data-type="plane"]')];
+  const missiles = [...document.querySelectorAll('img[data-type="missile"]')];
+  
+  wingmen.forEach(wingman => {
+    if (!document.body.contains(wingman)) return;
+    
+    // Wingmen have shield? They're invulnerable
+    if (planeHasShield) return;
+    
+    // Wingmen are tougher - they can take 2 hits
+    if (!wingman.dataset.health) {
+      wingman.dataset.health = '2';
+    }
+    
+    const wRect = wingman.getBoundingClientRect();
+    const wCX = (wRect.left + wRect.right) / 2;
+    const wCY = (wRect.top + wRect.bottom) / 2;
+    
+    // Check meteor collision (smaller hitbox for wingmen)
+    for (const meteor of meteors) {
+      if (!document.body.contains(meteor)) continue;
+      const mRect = meteor.getBoundingClientRect();
+      const mCX = (mRect.left + mRect.right) / 2;
+      const mCY = (mRect.top + mRect.bottom) / 2;
+      const dist = Math.hypot(wCX - mCX, wCY - mCY);
+      
+      if (dist < 28) { // Reduced from 35
+        triggerExplosion(mCX, mCY, "darkgray");
+        meteor.remove();
+        
+        // Take damage
+        wingman.dataset.health = (parseInt(wingman.dataset.health) - 1).toString();
+        if (parseInt(wingman.dataset.health) <= 0) {
+          destroyWingman(wingman);
+        } else {
+          // Visual feedback - flash red
+          const img = wingman.querySelector('img');
+          img.style.filter = 'drop-shadow(0 0 15px red) drop-shadow(0 0 25px rgba(255, 0, 0, 0.8)) hue-rotate(0deg)';
+          setTimeout(() => {
+            img.style.filter = 'drop-shadow(0 0 10px cyan) drop-shadow(0 0 20px rgba(0, 255, 255, 0.6)) hue-rotate(180deg)';
+          }, 200);
+        }
+        return;
+      }
+    }
+    
+    // Check plane collision (smaller hitbox)
+    for (const plane of planes) {
+      if (!document.body.contains(plane)) continue;
+      const pRect = plane.getBoundingClientRect();
+      const pCX = (pRect.left + pRect.right) / 2;
+      const pCY = (pRect.top + pRect.bottom) / 2;
+      const dist = Math.hypot(wCX - pCX, wCY - pCY);
+      
+      if (dist < 28) {
+        triggerExplosion(pCX, pCY, "darkorange");
+        plane.remove();
+        if (currentPlanes > 0) currentPlanes--;
+        
+        wingman.dataset.health = (parseInt(wingman.dataset.health) - 1).toString();
+        if (parseInt(wingman.dataset.health) <= 0) {
+          destroyWingman(wingman);
+        } else {
+          const img = wingman.querySelector('img');
+          img.style.filter = 'drop-shadow(0 0 15px red) drop-shadow(0 0 25px rgba(255, 0, 0, 0.8)) hue-rotate(0deg)';
+          setTimeout(() => {
+            img.style.filter = 'drop-shadow(0 0 10px cyan) drop-shadow(0 0 20px rgba(0, 255, 255, 0.6)) hue-rotate(180deg)';
+          }, 200);
+        }
+        return;
+      }
+    }
+    
+    // Check missile collision (smaller hitbox)
+    for (const missile of missiles) {
+      if (!document.body.contains(missile)) continue;
+      const missRect = missile.getBoundingClientRect();
+      const missCX = (missRect.left + missRect.right) / 2;
+      const missCY = (missRect.top + missRect.bottom) / 2;
+      const dist = Math.hypot(wCX - missCX, wCY - missCY);
+      
+      if (dist < 25) {
+        triggerExplosion(missCX, missCY, "red");
+        missile.remove();
+        if (currentMissiles > 0) currentMissiles--;
+        
+        wingman.dataset.health = (parseInt(wingman.dataset.health) - 1).toString();
+        if (parseInt(wingman.dataset.health) <= 0) {
+          destroyWingman(wingman);
+        } else {
+          const img = wingman.querySelector('img');
+          img.style.filter = 'drop-shadow(0 0 15px red) drop-shadow(0 0 25px rgba(255, 0, 0, 0.8)) hue-rotate(0deg)';
+          setTimeout(() => {
+            img.style.filter = 'drop-shadow(0 0 10px cyan) drop-shadow(0 0 20px rgba(0, 255, 255, 0.6)) hue-rotate(180deg)';
+          }, 200);
+        }
+        return;
+      }
+    }
+  });
 }
 
 function endGame() {
@@ -774,6 +1143,7 @@ function endGame() {
   stopMissileSpawn();
   stopPowerupSpawn();
   stopEnemyPlaneSpawn();
+  stopMeteorSpawn(); // Stop meteor spawning on game over
 
   document.getElementById('purple-bar-outer').style.display = 'none';
   document.getElementById('purple-bar-inner').style.width = '0%';
